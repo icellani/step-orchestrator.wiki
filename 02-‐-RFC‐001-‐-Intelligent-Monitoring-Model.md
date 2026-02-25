@@ -1,13 +1,16 @@
 **Status:** Accepted
+
 **Author:** Igor Cellani
+
 **Created:** 2026-02-24
+
 **Target Version:** v0.20.0+
 
 ## 1. Summary
 This RFC defines **Intelligent Monitoring Model** for STEP Orchestrator.
 The monitoring system provides:
-* A deterministic **Health Score (0 - 100).
-* A classified *Health State (Green / Yellow / Red)
+* A deterministic **Health Score (0 - 100)**.
+* A classified **Health State (Green / Yellow / Red)**.
 * Workload-based operational awareness
 * Auto-throttling behavior
 * Explainable diagnostics ouotput
@@ -64,6 +67,17 @@ Monitoring is divided into three primary operational domains:
 Each domain receives an independent sub-score.
 
 ## 6. Health Score Model
+
+``` mermaid
+flowchart TD
+  EP["EP Score<br/>(40%)"] --> GLOBAL
+  OEP["OEP Score<br/>(35%)"] --> GLOBAL
+  IEP["IEP Score<br/>(25%)"] --> GLOBAL
+
+  GLOBAL["Global Score 0-100"]
+  GLOBAL --> STATE["State Classification"]
+```
+
 # 6.1 Global Score Formula
 ```
 GlobalScore =
@@ -82,6 +96,22 @@ Range: **0 - 100**
 | < 70 | Red |
 
 ## 7. Event Processor (EP) Scoring
+
+```mermaid
+flowchart TD
+  STATUS["Status / Enabled<br/>(25%)"]
+  QUEUE["Queue Health<br/>(35%)"]
+  ERROR["Error Rate<br/>(25%)"]
+  LATENCY["Responsiveness p95<br/>(15%)"]
+
+  STATUS --> EP_SCORE
+  QUEUE --> EP_SCORE
+  ERROR --> EP_SCORE
+  LATENCY --> EP_SCORE
+
+  EP_SCORE["EP Score 0-100"]
+```
+
 ### Component Weights
 
 | Component | Weight |
@@ -106,6 +136,22 @@ If unread backlog grows withing a 15-minute window:
 * +25% - multiply queuye component by 0.4
 
 ## 8. Outbound Integration Endpoint (OIEP) Scoring
+
+``` mermaid
+flowchart TD
+  STATUS["Status / Enabled<br/>(25%)"]
+  QUEUE["Queue Health<br/>(35%)"]
+  ERROR["Error Rate<br/>(25%)"]
+  LATENCY["Responsiveness p95<br/>(15%)"]
+
+  STATUS --> OIEP_SCORE
+  QUEUE --> OIEP_SCORE
+  ERROR --> OIEP_SCORE
+  LATENCY --> OIEP_SCORE
+
+  OIEP_SCORE["OIEP Score 0-100"]
+```
+
 ### Component Weights
 
 | Component | Weight |
