@@ -167,3 +167,15 @@ Risk model enhanced with:
 	•	Cross-domain object references
 	•	Workflow fan-out amplification
 # Maturity Comparison Table
+| Capability | v1 | v2 | v3 |
+|:---------|:------:|:------:|:------:|
+| Static thresholds | ✓ | ✓ | ✓ |
+| Adaptative baseline | — | ✓ | ✓ |
+| Sigma anomaly detection | — | ✓ | ✓ |
+| Trend + deviation fusion | — | ✓ | ✓ |
+| Dynamic QPS tiers | ✓ | ✓ | ✓ |
+| Continuos execution health feedback | — | — | ✓ |
+| Dynamic concurrency scaling | — | — | ✓ |
+| Predictive workload modeling | — | — | ✓ |
+| Blast-radius awareness | — | — | ✓ |
+| Autonomous execution shaping | — | — | ✓ |
