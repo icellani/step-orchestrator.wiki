@@ -186,3 +186,88 @@ flowchart TD
   TREND --> DECISION
   DECISION -->|Both high| ESCALATE["Escalate Severity"]
 ```
+
+## 12. Cold Start Handling
+If baseline data < minimum required:
+* Use static thresholds only
+* Mark endpoint as "learning"
+* Do not apply adaptive penalties
+
+## 13. Hard Safety Gates (Unaffected)
+Adaptive learning does NOT override hard gates defined in RFC-001
+* 429 rate > 2%
+* 5xx rate > 1%
+* Critical endpoint down
+Hard gates always force Red state.
+
+## 14. Explainability Requirement
+The system must expose:
+* Baseline μ
+* σ
+* Current value
+* Sigma deviation
+* Dynamic threshold
+
+Example:
+
+```json
+{
+  "endpointId": "OEP_12",
+  "metric": "unreadEvents",
+  "current": 42000,
+  "mean": 15000,
+  "stdDev": 8000,
+  "sigmaDeviation": 3.37,
+  "adaptiveThreshold": 35000,
+  "severity": "Critical"
+}
+```
+## 15. Integration with Governance
+Adaptive anomaly:
+* May elevate HealthState
+* May escalate RiskLevel (RFC-003)
+* May trigger stronger throttling
+* May block medium/high-risk plans
+
+## 16. Operational Safeguards
+
+To prevent instability:
+* Ignore outliers beyond 5σ during baseline computation
+* Cap σ floor to avoid zero variance
+* Recompute baseline periodically (not per request)
+
+## 17. Configuration Parameters
+
+```
+MONITORING_ENABLE_ADAPTIVE=true
+MONITORING_BASELINE_DAYS=7
+MONITORING_MIN_BASELINE_HOURS=24
+MONITORING_SIGMA_FACTOR=2.5
+MONITORING_ANOMALY_ESCALATION=true
+```
+## 18. Design Principles
+* Deterministic
+* Transparent
+* Configurable
+* Tenant-specific
+* Backward-compatible
+* No hidden heuristics
+
+## 19. Relationship to Other RFCs
+| RFC | Role |
+|:---------|:------:|
+| RFC-001 | Defines static scoring model |
+| RFC-002 | Adds adaptative statistical intelligence |
+| RFC-003 | Uses health + risk to govern execution |
+
+## Conclusion
+Adaptive Threshold Learning transforms monitoring from static rule-based evaluation into statistically aware workload intelligence.
+
+It enables:
+* Reduced false positives
+* Tenant-specific thresholds
+* Early anomaly detection
+* Safer automation gating
+* Deterministic explainability
+
+This RFC strengthens STEP Orchestrator’s position as a governed, intelligent control plane for STEP SaaS environments.
