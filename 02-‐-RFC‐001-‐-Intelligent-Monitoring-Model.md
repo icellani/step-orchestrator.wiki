@@ -131,6 +131,21 @@ flowchart TD
 | >10,000 | 0.2 |
 
 ### Trend Penalty
+
+
+``` mermaid
+flowchart TD
+  CURRENT["Current Unread Events"]
+  BASELINE["Previous Window (15m)"]
+  DELTA["Growth %"]
+
+  CURRENT --> DELTA
+  BASELINE --> DELTA
+
+  DELTA -->|"> +10%"| PENALTY1["Multiply Queue Score × 0.7"]
+  DELTA -->|"> +25%"| PENALTY2["Multiply Queue Score × 0.4"]
+```
+
 If unread backlog grows withing a 15-minute window:
 * +10% - multiply queuye component by 0.7
 * +25% - multiply queuye component by 0.4
@@ -173,6 +188,22 @@ flowchart TD
 OIEP aggretation weighs worst-case endpoints more heavily due to publication criticality.
 
 ## 9. Inbound Integration Endpoint (IIEP) Scoring
+
+``` mermaid
+flowchart TD
+  STATUS["Status / Enabled<br/>(30%)"]
+  QUEUE["Queue Health<br/>(35%)"]
+  ERROR["Error Rate<br/>(20%)"]
+  LATENCY["Responsiveness p95<br/>(15%)"]
+
+  STATUS --> IIEP_SCORE
+  QUEUE --> IIEP_SCORE
+  ERROR --> IIEP_SCORE
+  LATENCY --> IIEP_SCORE
+
+  IIEP_SCORE["OIEP Score 0-100"]
+```
+
 ### Component Weights
 
 | Component | Weight |
@@ -192,6 +223,20 @@ In addition to workload signals, global HTTP telemetry is collected:
 * Retry counts
 
 ## 11. Hard Safety Gates
+
+``` mermaid
+flowchart TD
+  SCORE["Computed Global Score"]
+  GATES["Hard Safety Gates"]
+
+  GATES -->|"429 > 2%"| RED
+  GATES -->|"5xx > 1%"| RED
+  GATES -->|"Critical Endpoint Down"| RED
+  GATES -->|"Extreme Backlog Growth"| RED
+
+  SCORE --> STATE["State Classification"]
+  RED["Force State = Red"]
+```
 
 Regardless of computed score, the system transitions to Red if:
 * 429 rate > 2% (15-minute window)
