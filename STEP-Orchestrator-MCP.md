@@ -196,4 +196,32 @@ sequenceDiagram
   R-->>S: "verification results"
   S->>P: "store verify results + audit"
   S-->>C: "verify status"
-``` 
+```
+### Notes
+* Writes are never executed without a passing policy decision.
+* Execution is chunked and idempotent (operationId).
+* Health can be re-evaluated between chunks to stop or throttle if conditions degrade.
+
+## Operational Signals Used for Monitoring (EP/OEP/IEP)
+
+Monitoring is built on two categories of signals:
+
+### A) Request-Level Telemetry (always available)
+* Latency (p50/p95/p99)
+* HTTP status distribution (2xx/4xx/5xx)
+* Rate limiting (429) and Retry-After behavior
+* Retry counts and timeouts
+
+### B) Workload/Queue Signals (REST API v2 endpoints)
+* Event processors: status + queue status + unread events + statistics (if available)
+* Outbound integration endpoints: status + queue status + unread events + statistics
+* Inbound integration endpoints: status + statistics + worker processes (if available)
+
+These signals are combined into a HealthScore and surfaced via MCP diagnostic tools.
+
+## Key Design Principles
+* **SaaS-first**: no dependency on STEP SDK/OSGi extensions
+* **Governance-first**: PLAN→POLICY is mandatory for writes
+* **Explainable decisions**: health/risk gates return explicit reasons and recommendations
+* **Resilient REST integration**: retry/backoff for 429/5xx, QPS limiter, correlation IDs
+* **Auditability**: execution and monitoring events are persisted (file/SQLite)
