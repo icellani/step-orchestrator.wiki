@@ -17,7 +17,7 @@ flowchart LR
   V1 --> V2
   V2 --> V3
 ```
-## v1 - Deterministic Operational Monitoring
+# v1 - Deterministic Operational Monitoring
 ### Foundation Layer
 Aligned with RFC-0001
 
@@ -57,9 +57,9 @@ Limitations
 * Peak-hour false positives possible
 * No contextual anomaly detection
 
-## v2 — Adaptive Workload Intelligence
+# v2 — Adaptive Workload Intelligence
 
-### Context-Aware Monitoring
+## Context-Aware Monitoring
 Aligned with RFC-002.
 
 Core Enhancements
@@ -98,3 +98,72 @@ flowchart TB
 | Error rate detection | Fixed % | Deviation-aware |
 | Backlog growth | % only | σ + % combined |
 | Sensitivity | Global | Contextual |
+
+# v3 — Autonomous Risk-Aware Control Plane
+
+### Intelligent Automation Governance
+Extends RFC-002 + integrates RFC-003 deeply.
+
+v3 transforms monitoring from passive scoring to active execution shaping.
+
+## Core Characteristics
+* Continuous health evaluation during execution
+* Risk-aware dynamic execution strategies
+* Dynamic concurrency scaling
+* Predictive backlog modeling
+* Change blast-radius awareness
+* Self-stabilizing control loops
+
+## Architecture Evolution
+``` mermaid
+flowchart TB
+  HEALTH["Adaptive Health Engine"]
+  RISK["Risk Classifier"]
+  MATRIX["Risk × Health Matrix"]
+  EXEC["Dynamic Execution Controller"]
+  QPS["Dynamic QPS / Concurrency"]
+  VERIFY["Live Verification Loop"]
+
+  HEALTH --> MATRIX
+  RISK --> MATRIX
+  MATRIX --> EXEC
+  EXEC --> QPS
+  EXEC --> VERIFY
+```
+## Advanced Capabilities
+### 1. Live Health Feedback Loop
+During execution:
+``` mermaid
+sequenceDiagram
+  participant Exec as Change Executor
+  participant Health as Health Engine
+  participant Risk as Risk Engine
+
+  Exec->>Health: Re-check state
+  Health-->>Exec: Updated score
+  Exec->>Risk: Re-evaluate risk
+  Risk-->>Exec: Adjust mode
+```
+If health degrades → throttle
+* If Red → abort
+* If anomaly emerges → escalate
+
+### 2. Dynamic Concurrency Scaling
+
+Instead of fixed QPS tiers:
+* Concurrency adjusts continuously
+* Based on:
+* backlog velocity
+* 429 frequency
+* latency drift
+### 3. Predictive Backlog Modeling (Deterministic)
+* Estimate backlog clearance time
+* Detect unsustainable growth slope
+* Preemptively downgrade execution
+### 4. Blast-Radius Awareness
+
+Risk model enhanced with:
+	•	Hierarchical depth impact
+	•	Cross-domain object references
+	•	Workflow fan-out amplification
+# Maturity Comparison Table
