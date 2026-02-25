@@ -125,3 +125,157 @@ If unread backlog grows withing a 15-minute window:
 | >50,000 | 0.15 |
 
 OIEP aggretation weighs worst-case endpoints more heavily due to publication criticality.
+
+## 9. Inbound Integration Endpoint (IIEP) Scoring
+### Component Weights
+
+| Component | Weight |
+|:---------|:------:|
+| Status / Enabled | 30% |
+| Queue Health | 35% |
+| Error Rate | 20% |
+| Responsiveness (p95) | 15% |
+
+IIEP primarily reflects ingestion stability and inbound load health.
+
+## 10. HTTP Telemetry Signals
+In addition to workload signals, global HTTP telemetry is collected:
+* p95 latency
+* 429 rate (rate limiting)
+* 5xx rate (server instability)
+* Retry counts
+
+## 11. Hard Safety Gates
+
+Regardless of computed score, the system transitions to Red if:
+* 429 rate > 2% (15-minute window)
+* 5xx rate > 1% (15-minute window)
+* Critical EP/OEP status = error/down
+* Queue backlog extremely high and growing rapidly
+
+Hard gates override score-based classification.
+
+## 12. Auto-Throttle Behavior
+
+HealthState influences REST client QPS:
+
+| State | QPS Behavior |
+|:---------|:------:|
+| Green | 100% configured QPS |
+| Yellow | 50% configured QPS |
+| Red | 10% QPS or write-blocked |
+
+## 13. Monitoring Data Model
+Snapshots include:
+* timestamp
+* endpoint ID
+* domain (EP/OEP/IEP)
+* status
+* unread events
+* error count
+* p95 latency
+* 429 rate
+* 5xx rate
+
+Storage modes:
+* JSONL (file-based)
+* SQLite (indexed)
+
+## 14. MCP Tools
+
+# diagnostics.health_summary
+
+Returns:
+* Global score
+* Domain scores
+* Health state
+* Top issues
+* Recommendations
+* Suggested QPS
+
+# diagnostics.health_trends
+
+Returns:
+* Latency trends
+* 429/5xx trends
+* Backlog trends
+
+# diagnostics.top_offenders
+
+Filters endpoints by:
+* unread backlog
+* error rate
+* latency
+
+## 15. Governance Integration
+
+The monitoring model feeds directly into:
+* governance.check_policy
+* Risk-Based Automation Engine (RFC-003)
+
+HealthState affects:
+* Change execution permission
+* Execution speed (throttled/full)
+* Manual override requirement
+* Write blocking
+
+## 16. Explainability Requirement
+
+All health decisions must provide:
+* Domain breakdown
+* Contributing metrics
+* Triggered gates
+* Recommendations
+
+Example output:
+
+``` json
+{
+  "globalScore": 72,
+  "state": "Yellow",
+  "epScore": 80,
+  "oepScore": 65,
+  "iepScore": 78,
+  "topIssues": [
+    "OEP_12 backlog growing +18% (15m)",
+    "429 rate 2.3%"
+  ],
+  "recommendations": [
+    "Reduce QPS",
+    "Investigate outbound receiver"
+  ]
+}
+```
+
+## 17. Design Principles
+* Deterministic scoring
+* No hidden heuristics
+* Fully explainable decisions
+* Safety overrides always prioritized
+* Compatible with SaaS constraints
+* Independent of infrastructure monitoring
+
+## 18. Backward Compatibility
+This monitoring model is additive and does not alter:
+* REST invocation semantics
+* MCP protocol
+* Existing tools behavior
+
+## 19. Future Evolution
+This RFC serves as the foundation for:
+* RFC-002 (Adaptive Threshold Learning)
+* RFC-003 (Risk-Based Automation)
+* Potential predictive models (future)
+
+## 20. Conclusion
+
+The Intelligent Monitoring Model transforms STEP Orchestrator from a reactive API client into an operationally aware control plane.
+
+It enables:
+* Safe automation
+* Workload intelligence
+* Rate-limit awareness
+* Transparent governance decisions
+* SaaS-compatible monitoring strategy
+
+STEP Orchestrator becomes not just an automation tool, but a governed execution engine for STEP environments.
